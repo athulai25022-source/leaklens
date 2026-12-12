@@ -1,0 +1,5 @@
+{
+  "labels": { "password": "Password", "apiKey": "API key", "token": "Access token" },
+  "debug": false,
+  "passwordPolicy": { "minLength": 12 }
+}

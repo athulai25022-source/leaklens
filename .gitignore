@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+tsconfig.tsbuildinfo
+
+# Real env and credential files (preserve intentional test fixtures)
+.env
+.env.*
+!.env.example
+!sample-project/**/.env*
+!test-projects/**/.env*
+*.pem
+*.key
+*.p12
+*.pfx

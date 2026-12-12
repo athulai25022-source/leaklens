@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: platform
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          image: registry.example.dev/platform:1.4.2
+          securityContext:
+            privileged: true

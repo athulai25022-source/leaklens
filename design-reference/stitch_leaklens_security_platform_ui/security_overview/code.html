@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Overview — LeakLens</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#22C55E',
+        'on-primary': '#041F0D',
+        'primary-container': '#133922',
+        'on-primary-container': '#86EFAC',
+        'secondary': '#94A3B8',
+        'on-secondary': '#0F172A',
+        'secondary-container': '#1E2530',
+        'on-secondary-container': '#CBD5E1',
+        'background': '#0B0D0F',
+        'on-background': '#ECEFF2',
+        'surface': '#111417',
+        'on-surface': '#ECEFF2',
+        'surface-container-lowest': '#090B0D',
+        'surface-container-low': '#14181C',
+        'surface-container': '#181C21',
+        'surface-container-high': '#1F242B',
+        'surface-container-highest': '#272D35',
+        'on-surface-variant': '#98A2B3',
+        'outline': '#475467',
+        'outline-variant': '#262C34',
+        'error': '#F87171',
+        'on-error': '#2B0808',
+        'error-container': '#3B1216',
+        'on-error-container': '#FCA5A5',
+        'critical': '#F87171',
+        'on-critical': '#2B0808',
+        'critical-container': '#3B1216',
+        'on-critical-container': '#FCA5A5',
+        'high': '#FB923C',
+        'on-high': '#2A1202',
+        'high-container': '#3B1D0A',
+        'on-high-container': '#FDBA74',
+        'medium': '#FACC15',
+        'on-medium': '#261E02',
+        'medium-container': '#362B06',
+        'on-medium-container': '#FDE047',
+        'low': '#94A3B8',
+        'on-low': '#0F172A',
+        'low-container': '#1E2530',
+        'on-low-container': '#CBD5E1',
+        'verified': '#22C55E',
+        'on-verified': '#041F0D',
+        'verified-container': '#12331E',
+        'on-verified-container': '#86EFAC',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-background/80 z-30 lg:hidden hidden"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-60 bg-surface border-r border-outline-variant flex flex-col justify-between min-h-[1024px] transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand -->
+        <div class="h-14 px-gutter-md flex items-center justify-between border-b border-outline-variant">
+          <a href="../security-overview/SecurityOverview.html" class="flex items-center gap-gutter-sm text-on-surface">
+            <span class="w-7 h-7 rounded-xs bg-primary-container border border-primary/40 flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield_lock</span>
+            </span>
+            <span class="font-headline text-title-md tracking-wide uppercase" data-design-text-token="title-md">LEAKLENS</span>
+          </a>
+          <button type="button" onclick="toggleSidebar()" aria-label="Close navigation" class="lg:hidden text-on-surface-variant hover:text-on-surface p-gutter-xs">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="../security-overview/SecurityOverview.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#projects" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_code</span>
+            <span data-design-text-token="label-lg">Projects</span>
+          </a>
+          <a href="#scans" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">radar</span>
+            <span data-design-text-token="label-lg">Security Scans</span>
+          </a>
+          <a href="../vulnerability-detail/VulnerabilityDetail.html" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bug_report</span>
+              <span data-design-text-token="label-lg">Vulnerabilities</span>
+            </span>
+            <span class="px-gutter-xs py-0.5 rounded-xs bg-surface-container-highest text-on-surface font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">18</span>
+          </a>
+          <a href="../ai-fix-assistant/AIFixAssistant.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_fix_high</span>
+            <span data-design-text-token="label-lg">Fix Assistant</span>
+          </a>
+          <a href="../fix-verification/FixVerification.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">Scan History</span>
+          </a>
+          <a href="#reports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+        <button type="button" class="w-full flex items-center justify-between px-gutter-sm py-gutter-sm rounded-sm bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">workspaces</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Acme Engineering</span>
+          </span>
+          <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">unfold_more</span>
+        </button>
+        <a href="#docs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-on-surface-variant hover:text-on-surface font-body text-body-sm">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">help</span>
+          <span data-design-text-token="body-sm">Help &amp; Documentation</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <span class="w-7 h-7 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">MC</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Maya Chen</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Security Lead</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="h-14 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-20">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button type="button" onclick="toggleSidebar()" aria-label="Open navigation" class="lg:hidden shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-sm bg-surface-container border border-outline-variant text-on-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">menu</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm min-w-0 bg-surface-container border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs">
+            <span class="material-symbols-outlined text-body-md text-on-surface-variant shrink-0" aria-hidden="true">deployed_code</span>
+            <span class="font-mono text-mono-sm text-on-surface truncate" data-design-text-token="mono-sm">acme-checkout-api</span>
+            <span class="hidden sm:inline font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">main</span>
+            <span class="material-symbols-outlined text-body-md text-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+          </div>
+          <div class="hidden md:flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface-container-low border border-outline-variant shrink-0">
+            <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Scan #42 complete · 14m ago</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+          </button>
+          <span class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-highest border border-outline-variant font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">MC</span>
+          <a href="../ai-fix-assistant/AIFixAssistant.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">radar</span>
+            <span data-design-text-token="label-lg">New Scan</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Page Title Row -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Security Overview</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Understand your application&#39;s security posture.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Last scanned: Dec 12, 2026 · 07:12 UTC</span>
+            <span class="px-gutter-sm py-gutter-xs rounded-xs bg-surface-container border border-outline-variant font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Demo Dataset</span>
+          </div>
+        </div>
+
+        <!-- Top Grid: Security Score + Vulnerability Summary -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+          <!-- Security Posture Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Security Posture</h2>
+              <span class="px-gutter-sm py-gutter-xs rounded-xs bg-medium-container text-on-medium-container border border-medium/30 font-label text-label-sm uppercase" data-design-text-token="label-sm">Moderate Risk</span>
+            </header>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-sm">
+                <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">72 / 100</span>
+                <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">+6 pts since Scan #40</span>
+              </div>
+              <!-- Subtle Progress Visualization -->
+              <div class="w-full h-2.5 bg-surface-container-lowest rounded-xs overflow-hidden border border-outline-variant" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Security Posture Score">
+                <div class="h-full bg-primary rounded-xs" style="width: 72%;"></div>
+              </div>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant border-t border-outline-variant pt-gutter-sm" data-design-text-token="body-sm">
+              This score is an indicative risk summary, not proof that the application is secure.
+            </p>
+          </article>
+
+          <!-- Vulnerability Summary 4 Cards -->
+          <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-gutter-md items-stretch">
+            <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm uppercase text-on-critical-container" data-design-text-token="label-sm">Critical</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-critical" aria-hidden="true"></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">2</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Immediate action</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm uppercase text-on-high-container" data-design-text-token="label-sm">High</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-high" aria-hidden="true"></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">5</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Auth &amp; injection</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm uppercase text-on-medium-container" data-design-text-token="label-sm">Medium</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-medium" aria-hidden="true"></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">8</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Config &amp; CORS</span>
+              </div>
+            </article>
+
+            <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md h-full">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm uppercase text-on-low-container" data-design-text-token="label-sm">Low</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-low" aria-hidden="true"></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">3</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Informational</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Middle Grid: Security Trend Chart + Critical Findings -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+          <!-- Security Trend -->
+          <article class="lg:col-span-6 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Security Trend</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Vulnerability counts across the last 6 scans</p>
+              </div>
+              <div class="flex items-center gap-gutter-md font-label text-label-sm">
+                <span class="flex items-center gap-gutter-xs text-on-surface-variant"><span class="w-2 h-2 rounded-xs bg-high"></span><span data-design-text-token="label-sm">Open</span></span>
+                <span class="flex items-center gap-gutter-xs text-on-surface-variant"><span class="w-2 h-2 rounded-xs bg-primary"></span><span data-design-text-token="label-sm">Resolved</span></span>
+                <span class="flex items-center gap-gutter-xs text-on-surface-variant"><span class="w-2 h-2 rounded-xs bg-critical"></span><span data-design-text-token="label-sm">New</span></span>
+              </div>
+            </header>
+
+            <!-- Crisp SVG Grouped Bar Chart -->
+            <div class="w-full pt-gutter-sm">
+              <svg viewBox="0 0 520 180" class="w-full h-44" role="img" aria-label="Vulnerability trend over recent scans">
+                <!-- Gridlines -->
+                <line x1="32" y1="20" x2="508" y2="20" stroke="#262C34" stroke-width="1"></line>
+                <line x1="32" y1="60" x2="508" y2="60" stroke="#262C34" stroke-width="1"></line>
+                <line x1="32" y1="100" x2="508" y2="100" stroke="#262C34" stroke-width="1"></line>
+                <line x1="32" y1="140" x2="508" y2="140" stroke="#262C34" stroke-width="1"></line>
+                <text x="6" y="24" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">30</text>
+                <text x="6" y="64" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">20</text>
+                <text x="6" y="104" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">10</text>
+                <text x="12" y="144" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">0</text>
+
+                <!-- Scan #37 -->
+                <rect x="50" y="36" width="12" height="104" rx="2" fill="#FB923C"></rect>
+                <rect x="65" y="120" width="12" height="20" rx="2" fill="#22C55E"></rect>
+                <rect x="80" y="108" width="12" height="32" rx="2" fill="#F87171"></rect>
+                <text x="53" y="162" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">#37</text>
+
+                <!-- Scan #38 -->
+                <rect x="128" y="44" width="12" height="96" rx="2" fill="#FB923C"></rect>
+                <rect x="143" y="108" width="12" height="32" rx="2" fill="#22C55E"></rect>
+                <rect x="158" y="124" width="12" height="16" rx="2" fill="#F87171"></rect>
+                <text x="131" y="162" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">#38</text>
+
+                <!-- Scan #39 -->
+                <rect x="206" y="52" width="12" height="88" rx="2" fill="#FB923C"></rect>
+                <rect x="221" y="96" width="12" height="44" rx="2" fill="#22C55E"></rect>
+                <rect x="236" y="128" width="12" height="12" rx="2" fill="#F87171"></rect>
+                <text x="209" y="162" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">#39</text>
+
+                <!-- Scan #40 -->
+                <rect x="284" y="60" width="12" height="80" rx="2" fill="#FB923C"></rect>
+                <rect x="299" y="92" width="12" height="48" rx="2" fill="#22C55E"></rect>
+                <rect x="314" y="124" width="12" height="16" rx="2" fill="#F87171"></rect>
+                <text x="287" y="162" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">#40</text>
+
+                <!-- Scan #41 -->
+                <rect x="362" y="64" width="12" height="76" rx="2" fill="#FB923C"></rect>
+                <rect x="377" y="88" width="12" height="52" rx="2" fill="#22C55E"></rect>
+                <rect x="392" y="132" width="12" height="8" rx="2" fill="#F87171"></rect>
+                <text x="365" y="162" fill="#98A2B3" font-size="10" font-family="Red Hat Mono">#41</text>
+
+                <!-- Scan #42 -->
+                <rect x="440" y="68" width="12" height="72" rx="2" fill="#FB923C"></rect>
+                <rect x="455" y="80" width="12" height="60" rx="2" fill="#22C55E"></rect>
+                <rect x="470" y="136" width="12" height="4" rx="2" fill="#F87171"></rect>
+                <text x="443" y="162" fill="#ECEFF2" font-size="10" font-family="Red Hat Mono">#42</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Critical Findings List -->
+          <article class="lg:col-span-6 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Critical &amp; High Findings</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Prioritized by exploitability and confidence</p>
+              </div>
+              <a href="../vulnerability-detail/VulnerabilityDetail.html" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">Inspect all</a>
+            </header>
+
+            <div class="flex flex-col divide-y divide-outline-variant border border-outline-variant rounded-sm bg-surface-container-low">
+              <a href="../vulnerability-detail/VulnerabilityDetail.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Hardcoded API Secret</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">server/config.ts · Line 24</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="px-gutter-sm py-gutter-xs rounded-xs bg-critical-container text-on-critical-container border border-critical/30 font-label text-label-sm uppercase" data-design-text-token="label-sm">Critical</span>
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Needs Review</span>
+                </div>
+              </a>
+
+              <a href="../vulnerability-detail/VulnerabilityDetail.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Missing Login Rate Limiting</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">server/routes/auth.ts · Line 48</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="px-gutter-sm py-gutter-xs rounded-xs bg-high-container text-on-high-container border border-high/30 font-label text-label-sm uppercase" data-design-text-token="label-sm">High</span>
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Needs Review</span>
+                </div>
+              </a>
+
+              <a href="../vulnerability-detail/VulnerabilityDetail.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Potential SQL Injection</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">server/controllers/user.ts · Line 92</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="px-gutter-sm py-gutter-xs rounded-xs bg-high-container text-on-high-container border border-high/30 font-label text-label-sm uppercase" data-design-text-token="label-sm">High</span>
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Needs Review</span>
+                </div>
+              </a>
+
+              <a href="../fix-verification/FixVerification.html" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Missing Ownership Validation</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">server/routes/orders.ts · Line 71</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="px-gutter-sm py-gutter-xs rounded-xs bg-high-container text-on-high-container border border-high/30 font-label text-label-sm uppercase" data-design-text-token="label-sm">High</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-xs bg-verified-container text-on-verified-container border border-verified/30 font-label text-label-sm uppercase" data-design-text-token="label-sm">Resolved</span>
+                </div>
+              </a>
+            </div>
+          </article>
+        </section>
+
+        <!-- Recent Scans Table -->
+        <section class="bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+          <header class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Recent Scans</h2>
+            <a href="../fix-verification/FixVerification.html" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">Compare scans</a>
+          </header>
+          <div class="w-full overflow-x-auto">
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-on-surface-variant"><span data-design-text-token="label-sm">Project Name</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-on-surface-variant"><span data-design-text-token="label-sm">Scan Date</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-on-surface-variant"><span data-design-text-token="label-sm">Files Scanned</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-on-surface-variant"><span data-design-text-token="label-sm">Findings</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-on-surface-variant"><span data-design-text-token="label-sm">Scan Status</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-on-surface-variant text-right"><span data-design-text-token="label-sm">Action</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface"><span data-design-text-token="mono-sm">acme-checkout-api</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">Dec 12, 2026 · 07:12 UTC</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">184</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">18 (2 Crit, 5 High)</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-xs bg-verified-container text-on-verified-container font-label text-label-sm uppercase" data-design-text-token="label-sm">Completed</span></td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../vulnerability-detail/VulnerabilityDetail.html" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">View report</a></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface"><span data-design-text-token="mono-sm">portal-billing-web</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">Dec 11, 2026 · 21:40 UTC</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">312</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">9 (0 Crit, 2 High)</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-xs bg-verified-container text-on-verified-container font-label text-label-sm uppercase" data-design-text-token="label-sm">Completed</span></td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../fix-verification/FixVerification.html" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">View report</a></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface"><span data-design-text-token="mono-sm">auth-edge-worker</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface-variant tabular-nums"><span data-design-text-token="mono-sm">Dec 10, 2026 · 16:05 UTC</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">64</span></td>
+                    <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm">4 (0 Crit, 1 High)</span></td>
+                    <td class="px-gutter-md py-gutter-sm"><span class="px-gutter-sm py-gutter-xs rounded-xs bg-verified-container text-on-verified-container font-label text-label-sm uppercase" data-design-text-token="label-sm">Completed</span></td>
+                    <td class="px-gutter-md py-gutter-sm text-right"><a href="../fix-verification/FixVerification.html" class="font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">View report</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,4 @@
+{
+  "appId": "dev.example.platform",
+  "server": { "cleartext": true, "allowNavigation": ["*"] }
+}

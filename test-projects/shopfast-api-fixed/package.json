@@ -1,0 +1,7 @@
+{
+  "name": "shopfast-api",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": { "dev": "ts-node src/index.ts", "build": "tsc" },
+  "dependencies": { "express": "^4.19.0", "cors": "^2.8.5", "pg": "^8.11.0", "jsonwebtoken": "^9.0.0", "cookie-parser": "^1.4.6" }
+}

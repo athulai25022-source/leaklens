@@ -1,0 +1,2 @@
+# FAKE key, used twice on purpose to test cross-file grouping
+stripe_secret_key: sk_test_51FAKEplatformA1b2C3d4E5f6G7h8

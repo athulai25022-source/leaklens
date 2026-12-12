@@ -1,0 +1,5 @@
+{
+  "app": { "name": "ShopFast", "debug": true },
+  "payments": { "provider": "stripe", "webhookSecret": "whsec_FAKE9f8e7d6c5b4a3f2e1d0c9b8a" },
+  "mail": { "from": "noreply@shopfast.example" }
+}
